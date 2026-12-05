@@ -87,6 +87,26 @@ New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
 Copy-Item -Recurse cinematic-skills\skills\* "$HOME\.agents\skills\"
 ```
 
+```
+For anti gravity 
+npx skills add AustinZ21/cinematic-skills -g -a antigravity -y
+
+AND iF ERROR THEN
+
+$tmp = Join-Path $env:TEMP "cinematic-skills-fix"
+git clone --quiet --depth 1 https://github.com/AustinZ21/cinematic-skills.git $tmp
+foreach ($s in @("shot-director", "still-to-film")) {
+    $p = Join-Path $tmp "skills\$s\SKILL.md"
+    $raw = [System.IO.File]::ReadAllText($p)
+    $fixed = [regex]::Replace($raw, '(?m)^description:\s+(.+)$', { param($m) "description: >-`n  " + $m.Groups[1].Value })
+    [System.IO.File]::WriteAllText($p, $fixed, (New-Object System.Text.UTF8Encoding($false)))
+}
+npx --yes skills add $tmp -g -a antigravity -y
+Remove-Item -Recurse -Force $tmp
+
+```
+
+
 `~/.agents/skills` is the cross-agent location. If your agent does not discover skills there, copy the folders to its own skills directory instead, for example `~/.claude/skills` (Claude Code), `~/.codex/skills` (Codex) or `~/.cursor/skills` (Cursor). Install once, in one place.
 
 To update, pull the repo and copy again.
